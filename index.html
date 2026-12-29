@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaniya Raguram</title>
+<meta name="claude:search" content="Personal portfolio website of Chaniya Raguram, a computer science student at the University of Waterloo. An interactive 3D room in purples: drag to look around, click the desk, chalkboard, robot, train, window or mailbox to open projects, education, experience, leadership, about and contact. Also has a plain page view of the resume.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{--night:#1c0f30;--plum:#34205a;--violet:#6d3fc0;--lilac:#cdb6f5;--pale:#f3edfd;--ink:#24123f;--pink:#ff9fd0}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:light;margin:0;background:var(--pale);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,nav,button{font-family:Fredoka,Figtree,system-ui,sans-serif;font-weight:500}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+a{color:inherit}button{font-size:15px;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:6px}
+h2:focus{outline:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<script>{let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl')}catch{}
+document.body.className=ok?'room':'plain'}</script>
+<style>
+header{background:var(--night);color:var(--pale);padding:0 max(5vw,16px) 40px}
+.bar{display:flex;justify-content:space-between;gap:8px 20px;padding:12px 0;font-size:15px}
+.bar div{display:flex;gap:8px 18px;align-items:center}
+.bar a,.bar button{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;padding:0}
+.bar button{border-radius:22px;background:var(--plum);padding:0 16px}
+.bar a:hover,nav a:hover,nav a.hot{color:var(--pink)}
+.bar button:hover{background:var(--violet)}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05}
+.who p{color:var(--lilac);margin-top:8px}
+nav{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:20px;font-size:19px}
+nav a{text-decoration:none;min-height:44px;display:flex;align-items:center;transition:color .2s,transform .2s}
+#scene,#tip,#hint{display:none}
+.room{background:var(--night);overflow:hidden}
+.room #scene{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.room header{background:none;padding:0;position:static}
+.room .bar{position:fixed;z-index:3;top:0;left:max(3vw,16px);right:max(3vw,16px);pointer-events:none}
+.room .bar *{pointer-events:auto}
+.room .who{position:fixed;z-index:2;top:72px;left:0;right:0;text-align:center;pointer-events:none}
+.room .who p{margin-inline:auto}
+.room nav{position:fixed;z-index:2;bottom:44px;left:16px;right:16px;margin:0;justify-content:center}
+.room #hint{display:block;position:fixed;z-index:2;bottom:16px;left:16px;right:16px;text-align:center;font-size:14px;color:var(--lilac);pointer-events:none}
+.room #tip{position:fixed;z-index:4;background:var(--pale);color:var(--ink);padding:6px 12px;border-radius:14px;font:500 15px Fredoka,sans-serif;pointer-events:none;transform:translate(-50%,-150%);white-space:nowrap}
+.room #tip.on{display:block}
+.open .links,.open .who,.open nav,.open #hint{visibility:hidden}
+@media(max-width:560px){.links{display:none!important}}
+@media(min-width:900px){
+.room .side{position:fixed;z-index:2;right:max(6vw,40px);top:50%;width:270px;transform:perspective(900px) translateY(-50%) rotateY(-16deg);transform-origin:right}
+.room .side>*{position:static;text-align:left}.room .who p{margin:8px 0 0}
+.room nav{flex-direction:column;margin-top:18px;font-size:23px}
+.room nav a:hover,.room nav a.hot{transform:translateX(-8px)}
+.room #hint{right:auto;left:max(3vw,16px)}}
+</style>
+<canvas id="scene" aria-hidden="true"></canvas>
+<header>
+<div class="bar"><div><button id="music" aria-pressed="false">Play music</button><button id="mode">Page view</button></div>
+<div class="links"><a href="mailto:chaniyaraguram@gmail.com">Email</a><a href="https://www.linkedin.com/in/chaniya-raguram/">LinkedIn</a><a href="https://github.com/Chaniya-R">GitHub</a></div></div>
+<div class="side"><div class="who"><h1>Chaniya Raguram</h1><p>Computer science at the University of Waterloo</p></div>
+<nav aria-label="Sections"><a href="#about">About me</a><a href="#projects">Projects</a><a href="#experience">Work experience</a><a href="#education">Education</a><a href="#leadership">Leadership</a><a href="#contact">Contact me</a></nav></div>
+</header>
+<p id="hint">Drag to look around. Tap an object to open it.</p><div id="tip"></div>
+
+<style>
+main section{padding:clamp(36px,5vw,64px) max(5vw,16px);display:grid;gap:22px}
+main section:nth-child(even){background:#e2d4fa}
+h2{font-size:clamp(32px,4vw,42px);line-height:1.05}h3{font-size:22px;line-height:1.2}
+.items{display:grid;gap:30px}.items p,.items li,.lead{max-width:66ch}
+.meta{color:#5b3a93;font-weight:600;font-size:15px;margin:3px 0 8px}
+.items li{padding-left:18px;position:relative}.items li+li{margin-top:6px}
+.items li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--violet)}
+.lead{font-size:19px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{background:var(--lilac);border-radius:14px;padding:3px 12px;font-size:15px}
+.items .tags{margin-top:12px}.skills{display:grid;gap:16px}.skills h3{font-size:18px;margin-bottom:8px}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 18px;border-radius:22px;background:var(--violet);color:#fff;text-decoration:none;font-weight:600}
+.go:hover{background:var(--ink)}
+.ways a{display:block;padding:14px 0;border-bottom:2px solid var(--lilac);text-decoration:none;overflow-wrap:anywhere}
+.ways a b{display:block;font:500 22px Fredoka,sans-serif}.ways a:hover b{color:var(--violet)}
+.foot{display:none}
+@media(min-width:900px){.plain main section{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:22px 48px}.plain main section>:not(h2){grid-column:2}}
+.room main section{display:none}
+.room main section.on{display:grid;align-content:start;position:fixed;z-index:5;left:0;right:0;bottom:0;height:58%;overflow-y:auto;overscroll-behavior:contain;background:var(--pale);border-radius:26px 26px 0 0;padding:26px max(4vw,18px) 0;animation:up .45s cubic-bezier(.2,.8,.2,1)}
+.room .foot{display:flex;justify-content:space-between;position:sticky;bottom:0;background:var(--pale);padding:10px 0 14px;margin-top:8px}
+.foot button{min-height:44px;padding:0 18px;border-radius:22px;background:var(--lilac)}.foot button:last-child{background:var(--ink);color:#fff}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+@media(min-width:900px){.room main section.on{left:auto;top:76px;right:24px;bottom:auto;height:auto;max-height:calc(100% - 100px);width:480px;border-radius:26px;padding:34px 34px 0}}
+</style>
+<main>
+<section id="about"><h2 tabindex="-1">About me</h2>
+<p class="lead">Hi, I'm Chaniya. I study computer science at Waterloo, and I like building tools that help students and teams stay organized.</p>
+<p class="lead">Right now I'm working on CARNET, a productivity platform for students, and keeping the record as MathSoc's council secretary. Before Waterloo I taught beginners Python and HTML, and led the York Region Youth Action Group as president.</p>
+<div class="skills">
+<div><h3>Languages</h3><div class="tags"><span>Python</span><span>HTML/CSS</span><span>JavaScript</span><span>Racket</span><span>Visual Basic</span></div></div>
+<div><h3>Software design</h3><div class="tags"><span>API design</span><span>Data modeling</span><span>Database design</span><span>Performance optimization</span><span>Distributed systems</span><span>Service reliability</span></div></div>
+<div><h3>Tools</h3><div class="tags"><span>VS Code</span><span>IDLE</span><span>DrRacket</span><span>Git</span><span>GitHub</span><span>Windows</span><span>macOS</span><span>Linux</span></div></div></div>
+</section>
+<section id="projects"><h2 tabindex="-1">Projects</h2><div class="items">
+<article><h3>CARNET</h3><p class="meta">In development</p><ul><li>A productivity platform where students manage academic tasks, personal notes and shared workspaces.</li><li>Workspace sharing with permission-based access controls protects collaborative user data.</li></ul><div class="tags"><span>Python</span><span>HTML/CSS</span><span>JavaScript</span><span>Git</span></div><a class="go" href="https://github.com/Chaniya-R/CARNET">CARNET on GitHub</a></article>
+<article><h3>YRYAG Hub</h3><p class="meta">For the York Region Youth Action Group</p><ul><li>A central digital hub for the group's resources, schedules and communication.</li><li>Brought together information that had been scattered across emails and group chats.</li></ul><div class="tags"><span>Python</span><span>Digital workflow design</span></div><a class="go" href="https://github.com/Chaniya-R/YRYAGHUB">YRYAG Hub on GitHub</a></article>
+</div></section>
+<section id="experience"><h2 tabindex="-1">Work experience</h2><div class="items">
+<article><h3>Coding Instructor, Tutor STEM</h3><p class="meta">May 2025 to August 2026, Markham, Ontario</p><ul><li>Taught introductory Python and HTML through guided exercises and beginner programming projects.</li><li>Helped students debug code and build problem-solving skills by explaining programming logic and how to resolve errors.</li></ul><div class="tags"><span>Python</span><span>HTML</span></div></article>
+<article><h3>Legal Assistant, Theva Law</h3><p class="meta">January 2025 to June 2025, Markham, Ontario</p><ul><li>Organized legal documents and records, keeping them accurate and confidential.</li><li>Supported administrative workflows and professional correspondence.</li></ul><div class="tags"><span>Microsoft Word</span><span>Microsoft Excel</span><span>Document management systems</span></div></article>
+<article><h3>STEM Specialist, Camp Green Acres</h3><p class="meta">May 2024 to August 2024, Markham, Ontario</p><ul><li>Led hands-on, project-based STEM activities that introduced campers to coding and engineering.</li></ul><div class="tags"><span>Microsoft Excel</span><span>Microsoft Office</span><span>STEM instructional materials</span></div></article>
+</div></section>
+<section id="education"><h2 tabindex="-1">Education</h2><div class="items">
+<article><h3>University of Waterloo</h3><p class="meta">Bachelor, Computer Science, September 2026 to May 2031</p></article>
+<article><h3>Coursework</h3><ul style="margin-top:8px"><li><b>Designing Functional Programs</b><br>CS 135, CS 136</li><li><b>Agentic AI</b><br>MTHEL 298</li><li><b>Discrete Mathematics and Mathematical Analysis</b><br>MATH 135, MATH 136, MATH 137, MATH 138</li><li><b>Economics</b><br>ECON 101</li></ul></article>
+</div></section>
+<section id="leadership"><h2 tabindex="-1">Leadership</h2><div class="items">
+<article><h3>Council Secretary, UW MathSoc</h3><p class="meta">September 2026 to present</p><ul><li>Document council meetings, decisions and action items to support accountability and coordination across student initiatives.</li></ul></article>
+<article><h3>President, York Region Youth Action Group</h3><p class="meta">September 2024 to June 2026</p><ul><li>Led executive operations, coordinated event planning and managed communication with advisors to support youth-led initiatives.</li><li>Coordinated executive recruitment and cross-team collaboration to support volunteer engagement.</li></ul></article>
+<article><h3>Ambassador, Girls Belong Here (Metrolinx)</h3><p class="meta">September 2024 to June 2026</p><ul><li>Represented youth perspectives in initiatives promoting girls' participation in STEM and technical careers.</li></ul></article>
+</div></section>
+<section id="contact"><h2 tabindex="-1">Contact me</h2><p class="lead">Email is the best place to start. I'm based in Waterloo, Ontario.</p>
+<div class="ways"><a href="mailto:chaniyaraguram@gmail.com"><b>Email</b>chaniyaraguram@gmail.com</a><a href="https://www.linkedin.com/in/chaniya-raguram/"><b>LinkedIn</b>linkedin.com/in/chaniya-raguram</a><a href="https://github.com/Chaniya-R"><b>GitHub</b>github.com/Chaniya-R</a></div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+// ---------- Sections, views and navigation ----------
+const $=s=>document.querySelector(s),B=document.body,ids=['about','projects','experience','education','leadership','contact'];
+const names={about:'About me',projects:'Projects',experience:'Work experience',education:'Education',leadership:'Leadership',contact:'Contact me'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur='',hot='',last=null;
+const go=id=>{location.hash=id};
+ids.forEach((id,i)=>{const f=document.createElement('div'),n=ids[(i+1)%ids.length];f.className='foot';
+  f.innerHTML=`<button>Back to room</button><button>${names[n]}</button>`;
+  f.children[0].onclick=()=>go('room');f.children[1].onclick=()=>go(n);$('#'+id).append(f)});
+function route(){
+  const h=location.hash.slice(1),room=B.classList.contains('room'),was=cur;cur=room&&ids.includes(h)?h:'';
+  ids.forEach(i=>$('#'+i).classList.toggle('on',i===cur));B.classList.toggle('open',!!cur);tip('');
+  if(cur){if(!was)last=document.activeElement;$('#'+cur).scrollTop=0;$('#'+cur+' h2').focus({preventScroll:true})}
+  else if(was&&last)last.focus({preventScroll:true});
+  aim();
+}
+function setMode(room){B.classList.toggle('room',room);B.classList.toggle('plain',!room);$('#mode').textContent=room?'Page view':'Room view';route();scrollTo(0,0)}
+$('#mode').onclick=()=>setMode(!B.classList.contains('room'));
+addEventListener('hashchange',route);addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)go('room')});
+function tip(id,x,y){const t=$('#tip');t.classList.toggle('on',!!id);if(id){t.textContent=names[id];t.style.left=Math.min(innerWidth-80,Math.max(80,x))+'px';t.style.top=Math.max(60,y)+'px'}}
+const setHot=id=>{hot=id;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('hot',a.hash==='#'+id))};
+document.querySelectorAll('nav a').forEach(a=>{a.onpointerenter=()=>setHot(a.hash.slice(1));a.onpointerleave=()=>setHot('');a.onfocus=()=>setHot(a.hash.slice(1));a.onblur=()=>setHot('')});
+
+// ---------- Music: a soft chord loop made in the browser ----------
+let ac,timer,bus,step=0;
+const chords=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],hz=m=>440*2**((m-69)/12);
+function note(m,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(m);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d+.1)}
+function bar(){const c=chords[step++%4],t=ac.currentTime+.05;note(c[0]-12,t,3.6,.16,'sine');c.forEach((m,i)=>note(m,t+i*.05,3.6,.06,'triangle'));
+  [0,2,3,1].forEach((k,i)=>note(c[k]+12,t+.6+i*.75,1.4,.045,'sine'))}
+$('#music').onclick=async e=>{const b=e.currentTarget;
+  if(timer){clearInterval(timer);timer=0;ac.suspend()}
+  else try{if(!ac){ac=new AudioContext();bus=ac.createBiquadFilter();bus.frequency.value=1500;const v=ac.createGain();v.gain.value=.7;bus.connect(v).connect(ac.destination)}
+    await ac.resume();bar();timer=setInterval(bar,3600)}catch{return}
+  b.textContent=timer?'Pause music':'Play music';b.setAttribute('aria-pressed',!!timer)};
+
+// ---------- Camera goals: target, angle, height angle, size to fit ----------
+const spots={room:[0,1.75,0,.785,.5,15.8,14],about:[-4.6,2.7,2.2,1.2,.2,6,5.4],projects:[2,2.6,-4,.42,.24,6.4,5.6],experience:[.6,1.1,1.6,.6,.36,5,4.4],education:[-4.8,3.1,-2.3,1.2,.14,5.4,4.4],leadership:[.6,.3,1.6,.95,.62,7.4,5.6],contact:[4.1,1.2,.8,.7,.3,4.2,4.2]};
+const now={x:0,y:2,z:0,th:.35,el:.75,r:44,ox:0,oy:0},goal={...now};
+function aim(){const w=innerWidth,h=innerHeight,wide=w>=900,[x,y,z,th,el,sw,sh]=spots[cur||'room'];
+  const ox=wide?(cur?250:155):0,oy=wide?0:cur?h*.27:-8,aw=w-2*ox-(wide?40:12),ah=cur?(wide?h-90:h*.42-60):h-(wide?80:250);
+  Object.assign(goal,{x,y,z,th,el,ox,oy,r:Math.max(sw*h/(.536*aw),sh*h/(.536*Math.max(ah,120)))})}
+
+function build(){
+const cv=$('#scene'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,1,200),col=c=>new THREE.Color(c).convertSRGBToLinear();
+S.background=new THREE.Color('#1c0f30');
+S.add(new THREE.HemisphereLight(col('#e9dcff'),col('#4a2a80'),.62));
+const sun=new THREE.DirectionalLight(col('#ffe3ef'),.85);sun.position.set(9,14,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,far:40});sun.shadow.normalBias=.04;S.add(sun);
+const lamp=new THREE.PointLight(col('#ffc98f'),.9,7,2);lamp.position.set(3.9,3.1,-3.7);S.add(lamp);
+const moonlight=new THREE.PointLight(col('#b79bff'),.8,8,2);moonlight.position.set(-3.6,3.6,2);S.add(moonlight);
+
+const mats={},mat=(c,glow)=>mats[c+glow]||(mats[c+glow]=new THREE.MeshStandardMaterial({color:col(c),roughness:.85,...(glow?{emissive:col(c),emissiveIntensity:glow}:{})}));
+const add=(g,m,x,y,z,p=S)=>{const o=new THREE.Mesh(g,typeof m==='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const box=(w,h,d,c,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,p);
+const cyl=(a,b,h,c,x,y,z,p,n=28)=>add(new THREE.CylinderGeometry(a,b,h,n),c,x,y,z,p);
+const ball=(r,c,x,y,z,p)=>add(new THREE.SphereGeometry(r,24,18),c,x,y,z,p);
+const soft=(w,h,d,c,x,y,z,p,b=.1)=>{const s=new THREE.Shape(),a=w/2-b,e=h/2-b;s.moveTo(-a,-e);s.lineTo(a,-e);s.lineTo(a,e);s.lineTo(-a,e);
+  const g=new THREE.ExtrudeGeometry(s,{depth:d-2*b,bevelSize:b,bevelThickness:b,bevelSegments:4});g.translate(0,0,-d/2+b);return add(g,c,x,y,z,p)};
+const paint=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+const hits=[],grp=(sec,x,y,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.userData.sec=sec;S.add(g);if(sec)hits.push(g);return g};
+
+// Shell
+box(10.5,.5,10.5,'#4b2f7c',-.12,-.3,-.12);
+for(let i=0;i<10;i++)box(.97,.08,10,i%3?(i%2?'#8a63bd':'#7f58b2'):'#9470c6',-4.5+i,0,0);
+box(10.5,6.2,.25,'#b596e4',-.12,3.06,-5.12);
+box(.25,6.2,10.25,'#a583da',-5.12,3.06,0);
+box(10.5,.22,.42,'#5b3a93',-.12,6.25,-5.12);box(.42,.22,10.3,'#5b3a93',-5.12,6.25,.05);
+box(10,.35,.1,'#e6d8fb',0,.2,-4.95);box(.1,.35,10,'#e6d8fb',-4.95,.2,0);
+// Rug
+cyl(1.75,1.75,.05,'#d9c4fa',.6,.07,1.6,S,48);cyl(1.35,1.35,.06,'#ff9fd0',.6,.075,1.6,S,48);cyl(1.05,1.05,.07,'#efe5fd',.6,.08,1.6,S,48);
+
+// About: round window with a moon, and a window seat
+{const g=grp('about',-4.95,3.35,2.2,Math.PI/2);
+const sky=paint(512,512,(c)=>{c.fillStyle='#2b1a5c';c.fillRect(0,0,512,512);c.fillStyle='#3d2680';c.beginPath();c.arc(330,190,170,0,7);c.fill();
+  c.fillStyle='#fff3da';c.beginPath();c.arc(330,190,82,0,7);c.fill();c.fillStyle='#f0dcc4';[[300,170,16],[350,220,22],[360,160,10]].forEach(a=>{c.beginPath();c.arc(...a,0,7);c.fill()});
+  c.fillStyle='#fff';for(let i=0;i<46;i++)c.fillRect((i*97)%512,(i*61)%330,i%4?3:5,i%4?3:5);
+  c.fillStyle='#6d49b8';c.beginPath();c.moveTo(0,400);c.quadraticCurveTo(140,300,290,390);c.quadraticCurveTo(400,330,512,380);c.lineTo(512,512);c.lineTo(0,512);c.fill();
+  c.fillStyle='#4c2f92';c.beginPath();c.moveTo(0,450);c.quadraticCurveTo(200,380,512,450);c.lineTo(512,512);c.lineTo(0,512);c.fill()});
+const p=add(new THREE.CircleGeometry(1.45,48),new THREE.MeshBasicMaterial({map:sky}),0,0,.03,g);p.castShadow=false;
+add(new THREE.TorusGeometry(1.5,.14,14,56),'#efe5fd',0,0,.06,g);box(.09,2.9,.09,'#efe5fd',0,0,.06,g);box(2.9,.09,.09,'#efe5fd',0,0,.06,g);
+box(4,.95,1.3,'#6b46a6',0,-2.83,.7,g);[-1,1].forEach(s=>{box(1.8,.62,.05,'#7d57ba',s*.98,-2.85,1.36,g);ball(.07,'#ffd9a8',s*.3,-2.85,1.42,g)});
+soft(4,.3,1.35,'#ff9fd0',0,-2.2,.72,g);
+soft(.95,.85,.28,'#efe5fd',-1.35,-1.68,.35,g).rotation.x=-.25;soft(.85,.75,.26,'#8f62d6',-.62,-1.72,.42,g).rotation.set(-.3,.2,.12);
+box(.75,.09,.55,'#5a2fa8',1.1,-2,.8,g).rotation.y=.3;box(.7,.09,.5,'#ffd9a8',1.12,-1.91,.8,g).rotation.y=.1;
+cyl(.13,.1,.22,'#efe5fd',1.15,-1.76,.8,g)}
+
+// Education: chalkboard
+{const g=grp('education',-4.93,3.3,-2.3,Math.PI/2);
+box(3.9,2.7,.12,'#5b3a93',0,0,.02,g);
+const t=paint(1024,680,c=>{c.fillStyle='#32205c';c.fillRect(0,0,1024,680);c.fillStyle='#f3edfd';c.font='600 50px monospace';
+ ['(define (factorial n)','  (cond','    [(zero? n) 1]','    [else (* n (factorial','                (sub1 n)))]))'].forEach((l,i)=>c.fillText(l,50,100+i*68));
+ c.fillStyle='#ffb3da';c.font='500 62px Georgia,serif';c.fillText('1 + 2 + … + n = n(n + 1) / 2',50,520);c.strokeStyle='#cdb6f5';c.lineWidth=6;c.beginPath();c.moveTo(50,560);c.quadraticCurveTo(400,590,830,555);c.stroke()});
+add(new THREE.PlaneGeometry(3.6,2.4),new THREE.MeshStandardMaterial({map:t,roughness:1}),0,0,.09,g);
+box(3.6,.08,.26,'#5b3a93',0,-1.36,.16,g);['#fff','#ff9fd0','#cdb6f5'].forEach((c,i)=>{cyl(.04,.04,.3,c,-1.2+i*.42,-1.28,.2,g,10).rotation.z=1.57})}
+// Low bookcase below the board
+{const g=grp('',-4.35,0,-2.6,Math.PI/2);box(3,1.4,.9,'#5b3a93',0,.72,0,g);box(2.8,1.16,.1,'#3a2266',0,.72,.42,g);
+ const c=['#ff9fd0','#efe5fd','#9a6fe0','#ffd9a8','#6d3fc0','#cdb6f5'];let x=-1.25;for(let i=0;i<15;i++){const w=.11+(i*7%5)*.018,h=.7+(i*5%4)*.09;box(w,h,.3,c[i%6],x+w/2,.16+h/2,.52,g);x+=w+.012}
+ cyl(.28,.2,.42,'#efe5fd',.95,1.65,0,g);for(let i=0;i<9;i++){const a=i*2.4,r=.05+i*.02,s=cyl(.015,.015,.8,'#5f8f6a',.95+Math.cos(a)*r,2.2,Math.sin(a)*r,g,6);for(let k=0;k<4;k++)ball(.055-.006*k,'#b48cff',s.position.x+Math.cos(a)*k*.012,2.38+k*.09,s.position.z+Math.sin(a)*k*.012,g)}
+ cyl(.3,.34,.06,'#5a2fa8',-.7,1.46,0,g);ball(.32,'#9a6fe0',-.7,1.88,0,g);add(new THREE.TorusGeometry(.38,.025,8,36),'#ffd9a8',-.7,1.88,0,g)}
+
+// Projects: desk, screen, pinboard
+{const g=grp('projects',2.1,0,-3.95);
+soft(4.8,.18,1.7,'#efe5fd',0,1.75,0,g,.06);[-2.1,2.1].forEach(x=>[-.6,.6].forEach(z=>cyl(.07,.05,1.65,'#5b3a93',x,.85,z,g,12)));
+box(1.15,1.1,1.3,'#8f62d6',1.45,1.1,0,g);[0,1].forEach(i=>{box(1,.44,.05,'#a67de6',1.45,.84+i*.5,.67,g);ball(.05,'#ffd9a8',1.45,.84+i*.5,.73,g)});
+const t=paint(800,500,c=>{c.fillStyle='#f3edfd';c.fillRect(0,0,800,500);c.fillStyle='#6d3fc0';c.fillRect(0,0,210,500);c.fillStyle='#fff';c.font='600 38px Fredoka,sans-serif';c.fillText('CARNET',28,66);
+ c.fillStyle='#a67de6';[120,175,230].forEach((y,i)=>c.fillRect(28,y,[150,110,130][i],22));c.fillStyle='#24123f';c.fillRect(250,40,240,30);
+ [0,1,2,3].forEach(i=>{c.fillStyle=i<2?'#ff9fd0':'#fff';c.strokeStyle='#6d3fc0';c.lineWidth=5;c.fillRect(252,112+i*66,34,34);c.strokeRect(252,112+i*66,34,34);c.fillStyle='#cdb6f5';c.fillRect(306,118+i*66,[190,150,205,120][i],20)});
+ ['#ffd9a8','#ff9fd0','#cdb6f5','#a67de6'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(550+(i%2)*115,112+(i>>1)*130,100,112)})});
+soft(2.25,1.45,.12,'#34205a',-.75,2.95,-.35,g,.05);const s=add(new THREE.PlaneGeometry(2.06,1.27),new THREE.MeshBasicMaterial({map:t}),-.75,2.95,-.27,g);s.castShadow=false;
+box(.18,.5,.1,'#34205a',-.75,2.08,-.42,g);box(.8,.05,.45,'#34205a',-.75,1.87,-.35,g);
+box(1.35,.06,.42,'#cdb6f5',-.75,1.88,.3,g);for(let r=0;r<3;r++)for(let k=0;k<9;k++)box(.11,.04,.09,(r+k)%5?'#fff':'#ff9fd0',-1.28+k*.133,1.93,.18+r*.12,g);
+soft(.2,.09,.3,'#fff',.25,1.9,.3,g,.04);box(.62,.1,.8,'#ff9fd0',.95,1.89,.2,g).rotation.y=.2;cyl(.13,.11,.26,'#6d3fc0',-1.95,1.98,.35,g);
+cyl(.24,.27,.06,'#5b3a93',1.8,1.87,-.2,g);const a=cyl(.03,.03,1.1,'#5b3a93',1.8,2.4,-.2,g,10);
+const sh=cyl(.16,.38,.4,mat('#ffd9a8',.75),1.8,3,-.2,g);sh.castShadow=false;a.castShadow=false;
+box(3,1.55,.1,'#5b3a93',-.55,4.75,-.98,g);box(2.8,1.35,.1,'#d8a9d6',-.55,4.75,-.94,g);
+const n=paint(400,120,c=>{c.fillStyle='#6d3fc0';c.fillRect(0,0,400,120);c.fillStyle='#fff';c.font='600 66px Fredoka,sans-serif';c.textAlign='center';c.fillText('YRYAG Hub',200,82)});
+add(new THREE.PlaneGeometry(1.25,.375),new THREE.MeshStandardMaterial({map:n}),-.55,5.12,-.87,g);
+[['#fff',-1.6,4.9,.08],['#ffd9a8',-1.15,4.45,-.06],['#cdb6f5',-.5,4.45,.05],['#ff9fd0',.1,4.48,-.08],['#fff',.5,4.95,.06]].forEach(([c,x,y,r])=>{box(.46,.48,.02,c,x,y,-.87,g).rotation.z=r;ball(.045,'#6d3fc0',x,y+.17,-.84,g)});
+box(1.7,.1,.6,'#5b3a93',2,4.35,-.72,g);['#6d3fc0','#ffd9a8','#ff9fd0','#efe5fd'].forEach((c,i)=>box(.17,.65+i%2*.12,.42,c,1.4+i*.19,4.74+i%2*.06,-.72,g));cyl(.2,.15,.3,'#efe5fd',2.5,4.55,-.72,g);ball(.27,'#6fa57c',2.5,4.85,-.72,g);ball(.17,'#83b98e',2.68,4.97,-.66,g)}
+// Chair
+{const g=grp('',1.3,0,-2.25,.35);soft(1.15,.22,1.05,'#8f62d6',0,1.05,0,g);soft(1.1,1.2,.2,'#8f62d6',0,1.85,.5,g);cyl(.07,.07,.75,'#34205a',0,.62,0,g);
+ for(let i=0;i<5;i++){const a=i*1.257,b=box(.6,.07,.1,'#34205a',Math.cos(a)*.3,.25,-Math.sin(a)*.3,g);b.rotation.y=a;ball(.08,'#34205a',Math.cos(a)*.58,.13,-Math.sin(a)*.58,g)}}
+// Bunting
+for(let i=0;i<13;i++){const f=i/12,x=-4.6+f*9.2,y=5.95-Math.sin(f*Math.PI)*.42,s=new THREE.Shape();s.moveTo(-.24,0);s.lineTo(.24,0);s.lineTo(0,-.45);
+ const m=mat(['#ff9fd0','#efe5fd','#6d3fc0'][i%3]);m.side=THREE.DoubleSide;add(new THREE.ShapeGeometry(s),m,x,y,-4.9)}
+
+// Experience: teaching robot
+const bot=grp('experience',.6,.1,1.6,.75);let botHead,arm;
+{const g=bot;soft(.95,.9,.7,'#cdb6f5',0,.85,0,g);box(.5,.36,.04,'#6d3fc0',0,.88,.36,g);['#ff9fd0','#ffd9a8','#fff'].forEach((c,i)=>ball(.055,mat(c,.4),-.14+i*.14,.88,.39,g));
+ [-1,1].forEach(s=>{cyl(.1,.1,.32,'#5b3a93',s*.24,.3,0,g);soft(.32,.18,.46,'#5b3a93',s*.24,.13,.06,g,.06)});
+ botHead=new THREE.Group();botHead.position.set(0,1.42,0);g.add(botHead);soft(1.15,.82,.78,'#efe5fd',0,.42,0,botHead,.14);soft(.92,.52,.06,'#34205a',0,.42,.4,botHead,.025);
+ [-1,1].forEach(s=>{ball(.085,mat('#ff9fd0',.9),s*.22,.47,.43,botHead);cyl(.13,.13,.12,'#8f62d6',s*.62,.42,0,botHead).rotation.z=1.57});
+ const m=add(new THREE.TorusGeometry(.1,.02,8,20,Math.PI),mat('#ff9fd0',.9),0,.32,.45,botHead);m.rotation.z=Math.PI;
+ cyl(.02,.02,.3,'#5b3a93',0,.97,0,botHead,8);ball(.09,mat('#ffd9a8',.8),0,1.15,0,botHead);
+ [-1,1].forEach(s=>{const p=new THREE.Group();p.position.set(s*.55,1.12,0);g.add(p);cyl(.08,.08,.55,'#8f62d6',0,-.27,0,p);ball(.13,'#5b3a93',0,-.58,0,p);if(s>0)arm=p;else p.rotation.z=-.15})}
+
+// Leadership: a little train on a loop
+const TR=2.45,cx=.6,cz=1.6;
+{const g=grp('leadership',cx,0,cz);[TR-.16,TR+.16].forEach(r=>{const t=add(new THREE.TorusGeometry(r,.028,8,90),'#efe5fd',0,.13,0,g);t.rotation.x=Math.PI/2});
+ for(let i=0;i<44;i++){const a=i/44*Math.PI*2;box(.56,.05,.11,'#4b2f7c',Math.cos(a)*TR,.075,Math.sin(a)*TR,g).rotation.y=-a}}
+const cars=[0,1,2].map(i=>{const g=grp('leadership',0,.16,0);soft(.5,.56,1.12,i?'#efe5fd':'#ff9fd0',0,.42,0,g,.09);box(.52,.1,1,'#6d3fc0',0,.26,0,g);box(.52,.18,.86,'#34205a',0,.52,0,g);
+ [-.32,.32].forEach(z=>{const w=cyl(.1,.1,.46,'#34205a',0,.1,z,g,14);w.rotation.z=1.57});if(!i){box(.34,.2,.03,'#34205a',0,.52,-.555,g);ball(.05,mat('#ffd9a8',1),0,.28,-.56,g)}return g});
+let run=1.2;const place=()=>cars.forEach((c,i)=>{const a=run-i*.5;c.position.x=cx+Math.cos(a)*TR;c.position.z=cz+Math.sin(a)*TR;c.rotation.y=Math.PI-a});place();
+
+// Contact: mailbox
+{const g=grp('contact',4.1,0,.8,.75);cyl(.4,.45,.12,'#5b3a93',0,.1,0,g);cyl(.08,.08,1.2,'#efe5fd',0,.7,0,g);
+ soft(.8,.5,1.15,'#ff9fd0',0,1.5,0,g,.05);const t=cyl(.4,.4,1.15,'#ff9fd0',0,1.72,0,g);t.rotation.x=Math.PI/2;
+ box(.5,.34,.03,'#fff',0,1.62,.62,g);const s=new THREE.Shape();s.moveTo(-.25,.17);s.lineTo(.25,.17);s.lineTo(0,-.03);add(new THREE.ShapeGeometry(s),'#cdb6f5',0,1.62,.64,g);
+ box(.04,.5,.07,'#6d3fc0',.44,1.95,.1,g);box(.05,.2,.32,'#6d3fc0',.44,2.12,.22,g)}
+
+// Stars
+{const n=260,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=i*2.39996,y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y);p[i*3]=Math.cos(a)*r*85;p[i*3+1]=y*85;p[i*3+2]=Math.sin(a)*r*85}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));S.add(new THREE.Points(g,new THREE.PointsMaterial({color:col('#cdb6f5'),size:2.5,sizeAttenuation:false})))}
+
+// ---------- Pointer ----------
+const ray=new THREE.Raycaster(),v=new THREE.Vector2();let down=null,moved=0;
+const pick=e=>{v.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(v,cam);let o=ray.intersectObjects(hits,true)[0]?.object;while(o&&!o.userData.sec)o=o.parent;return o?o.userData.sec:''};
+cv.onpointerdown=e=>{down=[e.clientX,e.clientY];moved=0;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{if(down){const dx=e.clientX-down[0],dy=e.clientY-down[1];moved+=Math.abs(dx)+Math.abs(dy);down=[e.clientX,e.clientY];
+   if(moved>6){goal.th=Math.min(1.45,Math.max(.12,goal.th-dx*.005));goal.el=Math.min(1.2,Math.max(.08,goal.el+dy*.004));tip('')}}
+  else if(e.pointerType==='mouse'){const s=pick(e);if(s!==hot)setHot(s);cur?tip(''):tip(s,e.clientX,e.clientY);cv.style.cursor=s?'pointer':'grab'}};
+cv.onpointerup=e=>{const click=down&&moved<=6;down=null;cv.style.cursor='grab';if(click){const s=pick(e);if(s)go(s);else if(cur)go('room')}};
+cv.onpointercancel=()=>{down=null};cv.onpointerleave=()=>{if(!down){tip('');setHot('')}};
+
+// ---------- Loop ----------
+const size=()=>{R.setSize(innerWidth,innerHeight,false);aim()};addEventListener('resize',size);size();
+if(calm)Object.assign(now,goal);let t0=0;
+R.setAnimationLoop(t=>{if(!B.classList.contains('room'))return;const dt=Math.min(.05,(t-t0)/1000);t0=t;const k=calm?1:1-Math.exp(-dt*4);
+ for(const p in now)now[p]+=(goal[p]-now[p])*k;
+ cam.position.set(now.x+now.r*Math.sin(now.th)*Math.cos(now.el),now.y+now.r*Math.sin(now.el),now.z+now.r*Math.cos(now.th)*Math.cos(now.el));cam.lookAt(now.x,now.y,now.z);
+ const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.setViewOffset(w,h,now.ox,now.oy,w,h);
+ if(!calm){run+=dt*.35;place();botHead.rotation.y=Math.sin(t/1400)*.22;arm.rotation.z=2.5+Math.sin(t/260)*.22}else arm.rotation.z=2.5;
+ hits.forEach(g=>{const s=g.userData.sec===hot&&!cur?1.05:1;g.scale.setScalar(g.scale.x+(s-g.scale.x)*Math.min(1,k*3))});
+ R.render(S,cam)});
+}
+let ok=false;if(B.classList.contains('room'))try{build();ok=true}catch(e){console.error(e)}
+if(ok)route();else{setMode(false);$('#mode').hidden=true}
+}</script>
+</body></html>
